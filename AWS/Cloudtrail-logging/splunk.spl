@@ -1,0 +1,4 @@
+index=aws sourcetype=aws:cloudtrail eventSource="cloudtrail.amazonaws.com"
+    eventName IN ("StopLogging", "DeleteTrail")
+| table _time, eventName, userIdentity.arn, sourceIPAddress, userAgent, requestParameters.name, errorCode
+| sort - _time
