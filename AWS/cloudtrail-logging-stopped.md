@@ -1,35 +1,58 @@
-# Testing: AWS CloudTrail Logging Stopped or Deleted
+# AWS CloudTrail Logging Stopped or Deleted
 
-## Environment
+CloudTrail is the audit log for an AWS account. Once attackers have enough access, one of the first things they do is turn it off so nothing they do afterward gets recorded. This detection alerts when a trail is stopped (`StopLogging`) or deleted (`DeleteTrail`).
 
-| **AWS** | Lab account, region `us-east-2` |
-| **SIEM** | Splunk Cloud, CloudTrail ingested with `sourcetype=aws:cloudtrail` into `index=aws` |
-| **Search** | [`cloudtrail-logging-stopped.spl`](cloudtrail-logging-stopped.spl), time range: last 24 hours |
-| **Date** | 2026-12-02 (UTC) |
+| | |
+|---|---|
+| ATT&CK | [T1562.008](https://attack.mitre.org/techniques/T1562/008/) Impair Defenses: Disable or Modify Cloud Logs |
+| Data source | AWS CloudTrail management events |
+| Severity | High |
+| Sigma rule | [`cloudtrail-logging-stopped.yml`](cloudtrail-logging-stopped.yml) |
+| Splunk search | [`cloudtrail-logging-stopped.spl`](cloudtrail-logging-stopped.spl) |
 
-## Steps
+## Logic
 
-Two trails were created in the lab account and the following actions were run from the AWS console:
+The search matches any CloudTrail API call to `StopLogging` or `DeleteTrail`:
 
-1. Stopped logging on `ec2-site-trail` (`StopLogging`)
-2. Stopped logging on `Test-trail` (`StopLogging`)
-3. Deleted `Test-trail` (`DeleteTrail`)
+```spl
+index=aws sourcetype=aws:cloudtrail eventSource="cloudtrail.amazonaws.com"
+    eventName IN ("StopLogging", "DeleteTrail")
+| table _time, eventName, userIdentity.arn, sourceIPAddress, userAgent, requestParameters.name, errorCode
+| sort - _time
+```
+
+I kept `errorCode` in the output on purpose. A failed attempt that returns `AccessDenied` still tells you someone tried to turn off logging, and that's worth looking into.
+
+## Testing
+
+I tested this in my lab account in us-east-2, which sends CloudTrail to Splunk Cloud (`index=aws`, `sourcetype=aws:cloudtrail`). On 2026-12-02 I created two trails and then did the following in the AWS console:
+
+1. Stopped logging on `ec2-site-trail`
+2. Stopped logging on `Test-trail`
+3. Deleted `Test-trail`
+
+Then I ran the search over the last 24 hours.
 
 ## Results
 
-The search returned all 3 events. No other events matched in the time range.
+All three events came back, and nothing else matched in that window.
 
 ![Splunk search results](images/splunk-results.png)
 
-| Time (UTC) | Event | Trail | Result |
+| Time (UTC) | Event | Trail | Detected |
 |---|---|---|---|
-| 03:09:59 | `StopLogging` | `ec2-site-trail` | Detected |
-| 03:47:14 | `StopLogging` | `Test-trail` | Detected |
-| 03:47:21 | `DeleteTrail` | `Test-trail` | Detected |
+| 03:09:59 | `StopLogging` | `ec2-site-trail` | Yes |
+| 03:47:14 | `StopLogging` | `Test-trail` | Yes |
+| 03:47:21 | `DeleteTrail` | `Test-trail` | Yes |
 
-## Observations
+## What I noticed
 
-- **The caller was the root user.** In a real environment, root performing these actions should be treated as critical on its own.
-- **`StopLogging` followed by `DeleteTrail` within seconds** on the same trail is the kind of sequence an attacker would produce. A correlation rule could raise severity when both happen for the same trail in a short window.
+I did all three actions as the root user, and the logs show it. In a real environment, root touching CloudTrail at all should be treated as critical on its own.
 
+The stop and the delete on `Test-trail` were 7 seconds apart. An attacker covering their tracks would leave the same pattern. A correlation rule that raises severity when both events hit the same trail within a few minutes would separate this from routine admin work.
 
+## Limitations and tuning
+
+- There are other ways to blind CloudTrail without stopping it, and this rule doesn't catch them. Examples: `UpdateTrail` sending logs to a bucket the attacker controls, `PutEventSelectors` dropping management events, or deleting or changing the policy on the S3 bucket the trail writes to. Each of these needs its own rule.
+- If the trail being stopped is the one that feeds Splunk, this alert may be the last thing you see from that account. It should be paired with an alert that fires when CloudTrail data from an account stops arriving.
+- Expected false positives are planned trail decommissioning and infrastructure-as-code teardown of test environments. The first tuning step would be allowlisting the ARNs of known automation roles.
