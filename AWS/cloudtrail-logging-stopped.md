@@ -4,7 +4,7 @@
 
 | **AWS** | Lab account, region `us-east-2` |
 | **SIEM** | Splunk Cloud, CloudTrail ingested with `sourcetype=aws:cloudtrail` into `index=aws` |
-| **Search** | [`splunk.spl`](splunk.spl), time range: last 24 hours |
+| **Search** | [`cloudtrail-logging-stopped.spl`](cloudtrail-logging-stopped.spl), time range: last 24 hours |
 | **Date** | 2026-12-02 (UTC) |
 
 ## Steps
