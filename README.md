@@ -1,6 +1,6 @@
 # Threat Detections
 
-A hands-on cloud security engineering lab focused on securing enterprise environments across AWS and Azure. This repository documents projects I’m actively building, including threat detections, security automation, identity, and AI-assisted security operations.
+A hands-on cloud security engineering lab focused on securing enterprise environments across AWS, Azure and Okta. This repository documents projects I’m actively building, including threat detections, security automation, identity, and AI-assisted security operations.
 
 ## Project areas
 
