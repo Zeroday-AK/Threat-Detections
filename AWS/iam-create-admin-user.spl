@@ -1,0 +1,4 @@
+index=aws sourcetype=aws:cloudtrail eventSource="iam.amazonaws.com" eventName="AttachUserPolicy"
+    requestParameters.policyArn="arn:aws:iam::aws:policy/AdministratorAccess"
+| table _time, eventName, userIdentity.arn, requestParameters.userName, requestParameters.policyArn, sourceIPAddress, userAgent, errorCode
+| sort - _time
