@@ -37,7 +37,7 @@ Then I ran the search over the last 24 hours.
 
 All three events came back, and nothing else matched in that window.
 
-![Splunk search results](images/splunk-results.png)
+![Splunk search results](images/cloudtrail-logging-stopped-results.png)
 
 *The account ID and source IP are replaced with placeholder values.*
 
