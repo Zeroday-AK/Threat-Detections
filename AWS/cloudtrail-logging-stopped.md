@@ -39,6 +39,8 @@ All three events came back, and nothing else matched in that window.
 
 ![Splunk search results](images/splunk-results.png)
 
+*The account ID and source IP are replaced with placeholder values.*
+
 | Time (UTC) | Event | Trail | Detected |
 |---|---|---|---|
 | 03:09:59 | `StopLogging` | `ec2-site-trail` | Yes |
