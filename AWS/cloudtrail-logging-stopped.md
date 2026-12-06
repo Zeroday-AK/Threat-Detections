@@ -7,7 +7,6 @@ CloudTrail is the audit log for an AWS account. Once attackers have enough acces
 | ATT&CK | [T1562.008](https://attack.mitre.org/techniques/T1562/008/) Impair Defenses: Disable or Modify Cloud Logs |
 | Data source | AWS CloudTrail management events |
 | Severity | High |
-| Sigma rule | [`cloudtrail-logging-stopped.yml`](cloudtrail-logging-stopped.yml) |
 | Splunk search | [`cloudtrail-logging-stopped.spl`](cloudtrail-logging-stopped.spl) |
 
 ## Logic

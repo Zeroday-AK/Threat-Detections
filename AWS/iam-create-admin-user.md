@@ -7,7 +7,6 @@ After getting into an AWS account, an attacker wants a way back in that doesn't 
 | ATT&CK | [T1136.003](https://attack.mitre.org/techniques/T1136/003/) Create Account: Cloud Account, [T1098.003](https://attack.mitre.org/techniques/T1098/003/) Account Manipulation: Additional Cloud Roles |
 | Data source | AWS CloudTrail management events |
 | Severity | High |
-| Sigma rule | [`iam-create-admin-user.yml`](iam-create-admin-user.yml) |
 | Splunk search | [`iam-create-admin-user.spl`](iam-create-admin-user.spl) |
 
 ## Logic
