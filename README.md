@@ -28,4 +28,4 @@ Where applicable, detections will document:
 
 ## Lab
 
-An AWS account I own (us-east-2) with CloudTrail sent to Splunk Cloud. All testing is done in my own accounts, and the logs and screenshots here come from that lab, not from any employer.
+An AWS account I own (us-east-2) with CloudTrail sent to Splunk Cloud, and an Azure subscription I own whose activity log streams to Splunk Cloud through Event Hub. Attacks are simulated with Stratus Red Team. All testing is done in my own accounts, and the logs and screenshots here come from that lab, not from any employer.
