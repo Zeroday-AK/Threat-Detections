@@ -1,0 +1,5 @@
+index=azure sourcetype="mscs:azure:eventhub" operationName IN ("MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMAND/ACTION", "MICROSOFT.COMPUTE/VIRTUALMACHINES/RUNCOMMANDS/WRITE") resultType!="Start"
+| rex field=resourceId "(?i)/resourceGroups/(?<resource_group>[^/]+)/providers/Microsoft\.Compute/virtualMachines/(?<vm>[^/]+)"
+| eval caller=coalesce('identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/upn', 'identity.claims.http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name', 'identity.claims.appid')
+| table time, operationName, resultType, caller, callerIpAddress, resource_group, vm, correlationId
+| sort - time
