@@ -1,6 +1,6 @@
 # Azure Managed Identity Backdoored with a Federated Credential
 
-A user-assigned managed identity can be set up to trust tokens from an outside identity provider. This is how GitHub Actions or a Kubernetes workload signs in to Azure without a stored secret. An attacker with write access to the identity can add a federated credential that trusts an identity provider they control. From then on they can mint their own tokens, trade them for Azure tokens as the managed identity, and use every permission it has. They need no password, no secret, and no further access to the tenant. Removing their original foothold doesn't stop it, because the trust lives on the identity. This detection alerts when a federated credential is added to or changed on a managed identity.
+A user-assigned managed identity can be set up to trust tokens from an outside identity provider. This is how GitHub Actions or a Kubernetes workload signs in to Azure without a stored secret. An attacker with write access to the identity can add a federated credential that trusts an identity provider they control. From then on they can create their own tokens, trade them for Azure tokens as the managed identity, and use every permission it has. They need no password, no secret, and no further access to the tenant. Removing their original footprint doesn't stop it, because the trust lives on the identity. This detection alerts when a federated credential is added to or changed on a managed identity.
 
 | | |
 |---|---|
